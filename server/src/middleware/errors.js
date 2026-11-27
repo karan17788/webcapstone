@@ -20,7 +20,9 @@ export function errorHandler(error, req, res, next) {
       ...(production ? {} : { detail: error.message })
     });
   }
-  return res.status(error.status || 500).json({
-    message: error.status ? error.message : 'An unexpected server error occurred'
-  });
+  const status = error.status || 500;
+  const message = production && status >= 500
+    ? 'An unexpected server error occurred'
+    : error.status ? error.message : 'An unexpected server error occurred';
+  return res.status(status).json({ message });
 }
