@@ -15,20 +15,21 @@ export function assertSafeDemoDatabase(confirmationVariable) {
   if (process.env[confirmationVariable] !== '1') {
     throw new Error(`Set ${confirmationVariable}=1 to explicitly confirm this demo data operation`);
   }
-  if (!process.env.MONGODB_URI) throw new Error('MONGODB_URI is required');
+  const mongoUri = process.env.MONGO_URI || process.env.MONGODB_URI;
+  if (!mongoUri) throw new Error('MONGO_URI is required');
 
   let databaseName;
   try {
-    const uri = new URL(process.env.MONGODB_URI);
+    const uri = new URL(mongoUri);
     databaseName = uri.searchParams.get('dbName')
       || decodeURIComponent(uri.pathname.split('/').filter(Boolean)[0] || '');
   } catch {
-    throw new Error('MONGODB_URI must be a valid MongoDB connection string');
+    throw new Error('MONGO_URI must be a valid MongoDB connection string');
   }
 
   const declaredDatabase = process.env.SPRINTFLOW_DEMO_DATABASE?.trim();
   if (!databaseName || !declaredDatabase || databaseName !== declaredDatabase) {
-    throw new Error('MONGODB_URI must target the database named by SPRINTFLOW_DEMO_DATABASE');
+    throw new Error('MONGO_URI must target the database named by SPRINTFLOW_DEMO_DATABASE');
   }
   if (!/(?:^|[-_])(demo|dev|development)(?:$|[-_])/i.test(databaseName)) {
     throw new Error('The target database name must include a separated demo, dev, or development marker');
